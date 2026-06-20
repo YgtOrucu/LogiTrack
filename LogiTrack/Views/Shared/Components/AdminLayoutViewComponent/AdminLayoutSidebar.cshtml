@@ -1,0 +1,33 @@
+﻿<aside class="ct-sidebar" id="ctSidebar">
+
+    <div class="ct-sidebar__brand">
+        <div class="ct-sidebar__brand-icon"><i class="fas fa-ship"></i></div>
+        <div>
+            <div class="ct-sidebar__brand-name">LogiTrack</div>
+            <div class="ct-sidebar__brand-sub">Kargo Lojistik</div>
+        </div>
+    </div>
+
+    <p class="ct-sidebar__section-label">Ana Menü</p>
+
+    <ul class="ct-nav">
+        <li class="ct-nav__item">
+            <a href="/Dashboard/Index" class="ct-nav__link @(ViewData["ActivePage"]?.ToString() == "Dashboard" ? "active" : "")">
+                <i class="fas fa-chart-pie"></i>
+                Dashboard
+            </a>
+        </li>
+        <li class="ct-nav__item">
+            <a href="/Operations/Index" class="ct-nav__link @(ViewData["ActivePage"]?.ToString() == "Operation" ? "active" : "")">
+                <i class="fas fa-boxes-stacked"></i>
+                Operasyon Merkezi
+            </a>
+        </li>
+        <li class="ct-nav__item">
+            <a href="/Shipments/Index" class="ct-nav__link @(ViewData["ActivePage"]?.ToString() == "Shipments" ? "active" : "")">
+                <i class="fas fa-list-check"></i>
+                Kargo Listesi
+            </a>
+        </li>
+    </ul>
+</aside>

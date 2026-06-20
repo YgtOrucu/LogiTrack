@@ -1,0 +1,479 @@
+﻿@model List<LogiTrack.Dtos.ShipmentCrudDto>
+
+@{
+    ViewData["Title"] = "Operasyon Merkezi";
+    ViewData["ActivePage"] = "Operation";
+    Layout = "~/Views/Shared/_LogiTrackAdmin.cshtml";
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 style="font-size:20px;font-weight:700;color:var(--color-text);margin:0">
+            Operasyon Merkezi
+        </h1>
+        <p style="font-size:12.5px;color:var(--color-text-muted);margin:2px 0 0">
+            Yeni sevkiyat ekleyin veya mevcut kayıtları düzenleyin
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn-ct-outline">
+            <i class="fas fa-file-export"></i> Dışa Aktar
+        </button>
+        <button class="btn-ct-accent" onclick="document.getElementById('senderNameInput').focus()">
+            <i class="fas fa-plus"></i> Yeni Kayıt
+        </button>
+    </div>
+</div>
+
+<div class="op-form-card mb-4">
+    <div class="op-form-card__head">
+        <div class="op-form-card__head-title">
+            <i class="fas fa-plus-circle"></i>
+            Yeni Kargo Gönderisi Ekle
+        </div>
+        <span class="op-form-card__head-badge">
+            <i class="fas fa-asterisk me-1" style="font-size:8px"></i> Zorunlu Alan
+        </span>
+    </div>
+
+    <div class="op-form-card__body">
+        <form asp-action="Create" asp-controller="Operations" method="post" id="shipmentForm">
+            @Html.AntiForgeryToken()
+
+            <div class="form-section-label mb-3">
+                <i class="fas fa-user-circle"></i> Gönderici Bilgileri
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="ct-label" for="senderNameInput">Ad Soyad <span class="req">*</span></label>
+                    <div class="input-icon-wrap">
+                        <i class="fas fa-user inp-icon"></i>
+                        <input class="ct-input" type="text" id="senderNameInput" name="SenderName" placeholder="Gönderici tam adı" required />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="ct-label" for="SenderEmail">E-posta <span class="req">*</span></label>
+                    <div class="input-icon-wrap">
+                        <i class="fas fa-envelope inp-icon"></i>
+                        <input class="ct-input" type="email" id="SenderEmail" name="SenderEmail" placeholder="ornek@firma.com" required />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="ct-label" for="OriginCountry">Kaynak Ülke <span class="req">*</span></label>
+                    <select class="ct-select" id="OriginCountry" name="OriginCountry" required>
+                        <option value="">— Seçiniz —</option>
+                        <option value="Türkiye">Türkiye</option>
+                        <option value="Almanya">Almanya</option>
+                        <option value="ABD">ABD</option>
+                        <option value="Çin">Çin</option>
+                        <option value="İngiltere">İngiltere</option>
+                        <option value="Fransa">Fransa</option>
+                        <option value="Hollanda">Hollanda</option>
+                        <option value="İtalya">İtalya</option>
+                        <option value="BAE">BAE</option>
+                        <option value="İspanya">İspanya</option>
+                        <option value="Brezilya">Brezilya</option>
+                    </select>
+                </div>
+            </div>
+
+            <hr style="border-color:var(--color-border);margin:20px 0" />
+
+            <div class="form-section-label mb-3">
+                <i class="fas fa-user-check"></i> Alıcı Bilgileri
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="ct-label" for="ReceiverName">Ad Soyad <span class="req">*</span></label>
+                    <div class="input-icon-wrap">
+                        <i class="fas fa-user inp-icon"></i>
+                        <input class="ct-input" type="text" id="ReceiverName" name="ReceiverName" placeholder="Alıcı tam adı" required />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="ct-label" for="ReceiverPhone">Telefon <span class="req">*</span></label>
+                    <div class="input-icon-wrap">
+                        <i class="fas fa-phone inp-icon"></i>
+                        <input class="ct-input" type="tel" id="ReceiverPhone" name="ReceiverPhone" placeholder="+90 5XX XXX XX XX" required />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="ct-label" for="DestinationCountry">Hedef Ülke <span class="req">*</span></label>
+                    <select class="ct-select" id="DestinationCountry" name="DestinationCountry" required>
+                        <option value="">— Seçiniz —</option>
+                        <option value="Türkiye">Türkiye</option>
+                        <option value="Almanya">Almanya</option>
+                        <option value="ABD">ABD</option>
+                        <option value="Çin">Çin</option>
+                        <option value="İngiltere">İngiltere</option>
+                        <option value="Fransa">Fransa</option>
+                        <option value="Hollanda">Hollanda</option>
+                        <option value="İtalya">İtalya</option>
+                        <option value="BAE">BAE</option>
+                        <option value="İspanya">İspanya</option>
+                        <option value="Brezilya">Brezilya</option>
+                    </select>
+                </div>
+            </div>
+
+            <hr style="border-color:var(--color-border);margin:20px 0" />
+
+            <div class="form-section-label mb-3">
+                <i class="fas fa-box-open"></i> Kargo Detayları
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="ct-label" for="TrackingNumber">Takip Numarası <span class="req">*</span></label>
+                    <div class="input-icon-wrap">
+                        <i class="fas fa-barcode inp-icon"></i>
+                        <input class="ct-input" type="text" id="TrackingNumber" name="TrackingNumber" placeholder="TRK-XXXX-YYYY" required />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="ct-label" for="TransportType">Taşıma Türü <span class="req">*</span></label>
+                    <select class="ct-select" id="TransportType" name="TransportType" required>
+                        <option value="">— Seçiniz —</option>
+                        <option value="Air">✈ Hava Yolu</option>
+                        <option value="Sea">🚢 Deniz Yolu</option>
+                        <option value="Road">🚛 Kara Yolu</option>
+                        <option value="Rail">🚂 Demiryolu</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="ct-label" for="Weight">Ağırlık (kg) <span class="req">*</span></label>
+                    <div class="input-icon-wrap">
+                        <i class="fas fa-weight-hanging inp-icon"></i>
+                        <input class="ct-input" type="number" id="Weight" name="Weight" placeholder="0.00" step="0.001" min="0.001" required />
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="ct-label" for="InsuranceValue">Sigorta Bedeli ($)</label>
+                    <div class="input-icon-wrap">
+                        <i class="fas fa-shield-halved inp-icon"></i>
+                        <input class="ct-input" type="number" id="InsuranceValue" name="InsuranceValue" placeholder="0.00" step="0.01" min="0" />
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="ct-label" for="CargoStatus">Kargo Durumu <span class="req">*</span></label>
+                    <select class="ct-select" id="CargoStatus" name="CargoStatus" required>
+                        <option value="">— Seçiniz —</option>
+                        <option value="Pending">Beklemede</option>
+                        <option value="In Transit">Dağıtımda</option>
+                        <option value="In Customs">Gümrükte</option>
+                        <option value="Delivered">Teslim Edildi</option>
+                        <option value="Delayed">Gecikti</option>
+                        <option value="Cancelled">İptal Edildi</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="ct-label" for="EstimatedDelivery">Tahmini Teslimat <span class="req">*</span></label>
+                    <div class="input-icon-wrap">
+                        <i class="fas fa-calendar-check inp-icon"></i>
+                        <input class="ct-input" type="datetime-local" id="EstimatedDelivery" name="EstimatedDelivery" required />
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="ct-label" for="Description">Açıklama / Notlar</label>
+                    <textarea class="ct-textarea" id="Description" name="Description" placeholder="Kargo içeriği, özel talimatlar veya notlar..."></textarea>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3 pt-2">
+                <button type="submit" class="btn-ct-primary">
+                    <i class="fas fa-paper-plane"></i> Kaydı Oluştur
+                </button>
+                <button type="reset" class="btn-ct-outline">
+                    <i class="fas fa-rotate-left"></i> Formu Sıfırla
+                </button>
+                <span style="font-size:11.5px;color:var(--color-text-muted);margin-left:auto">
+                    <i class="fas fa-info-circle me-1"></i> Tüm <span style="color:var(--color-danger)">*</span> işaretli alanlar zorunludur.
+                </span>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="op-table-card">
+    <div class="op-table-card__head">
+        <div class="op-table-card__title">
+            <i class="fas fa-table-list"></i>
+            Operasyonel Kayıtlar
+            <span class="badge" style="background:rgba(26,58,92,.10);color:var(--color-primary);font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px">
+                Son 7 Kayıt
+            </span>
+        </div>
+        <div class="d-flex gap-2">
+            <div class="input-icon-wrap" style="width:220px">
+                <i class="fas fa-magnifying-glass inp-icon"></i>
+                <input class="ct-input" type="text" placeholder="Takip no ara..." style="padding-left:34px;font-size:12.5px;padding-top:7px;padding-bottom:7px" />
+            </div>
+        </div>
+    </div>
+
+    <div style="overflow-x:auto">
+        <table class="ct-table">
+            <thead>
+                <tr>
+                    <th>Takip No</th>
+                    <th>Gönderici</th>
+                    <th>Alıcı</th>
+                    <th>Rota</th>
+                    <th>Taşıma</th>
+                    <th>Ağırlık</th>
+                    <th>Durum</th>
+                    <th>Tahmini Teslimat</th>
+                    <th style="text-align:center">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><span class="tracking-num">@item.TrackingNumber</span></td>
+                            <td>
+                                <div style="font-weight:500">@item.SenderName</div>
+                                <div style="font-size:11px;color:var(--color-text-muted)">@item.SenderEmail</div>
+                            </td>
+                            <td>@item.ReceiverName<br><span style="font-size:11px;color:var(--color-text-muted)">@item.ReceiverPhone</span></td>
+                            <td>@item.OriginCountry → @item.DestinationCountry</td>
+                            <td>
+                                @if (item.TransportType == "Air")
+                                {
+                                    <text>✈ Hava</text>
+                                }
+                                else if (item.TransportType == "Sea")
+                                {
+
+                                    <text>🚢 Deniz</text>
+                                }
+                                else if (item.TransportType == "Road")
+                                {
+
+                                    <text>🚛 Kara</text>
+                                }
+                                else
+                                {
+
+                                    <text>🚂 Demiryolu</text>
+                                }
+                            </td>
+                            <td>@item.Weight.ToString("N2") kg</td>
+                            <td>
+                                @{
+                                    string badgeClass = item.CargoStatus switch
+                                    {
+                                        "Pending" => "s-pending",
+                                        "In Transit" => "s-transit",
+                                        "In Customs" => "s-customs",
+                                        "Delivered" => "s-delivered",
+                                        "Cancelled" => "s-cancelled",
+                                        _ => "s-delayed"
+                                    };
+                                }
+                                <span class="status-badge @badgeClass">@item.CargoStatus</span>
+                            </td>
+                            <td>@item.EstimatedDelivery.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td style="text-align:center">
+                                <div class="d-flex gap-2 justify-content-center">
+                                    <button class="btn-edit"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#updateModal"
+                                            data-id="@item.Id"
+                                            data-tracking="@item.TrackingNumber"
+                                            data-sender="@item.SenderName"
+                                            data-senderemail="@item.SenderEmail"
+                                            data-receiver="@item.ReceiverName"
+                                            data-receiverphone="@item.ReceiverPhone"
+                                            data-origin="@item.OriginCountry"
+                                            data-destination="@item.DestinationCountry"
+                                            data-transport="@item.TransportType"
+                                            data-weight="@item.Weight.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)"
+                                            data-insurance="@item.InsuranceValue.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                                            data-status="@item.CargoStatus"
+                                            data-estimated="@item.EstimatedDelivery.ToString("yyyy-MM-ddTHH:mm")"
+                                            data-description="@item.Description">
+                                        <i class="fas fa-pencil"></i> Güncelle
+                                    </button>
+                                    <button class="btn-delete" onclick="deleteShipment(@item.Id, this)">
+                                        <i class="fas fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" style="text-align:center; color:var(--color-text-muted); padding: 20px;">
+                            Sistemde kayıtlı operasyonel kargo bulunamadı.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade ct-modal" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="updateModalLabel">
+                    <i class="fas fa-pen-to-square"></i>
+                    Kargo Kaydını Güncelle
+                    <span id="modalTrackingBadge" style="font-size:11px;background:rgba(255,255,255,.15);padding:3px 10px;border-radius:20px;margin-left:8px;font-weight:500"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <form asp-action="Update" asp-controller="Operations" method="post" id="updateForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="m_Id" name="Id" />
+
+                    <div class="form-section-label mb-3">
+                        <i class="fas fa-user-circle"></i> Gönderici Bilgileri
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="ct-label">Ad Soyad <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-user inp-icon"></i>
+                                <input class="ct-input" type="text" id="m_SenderName" name="SenderName" required />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="ct-label">E-posta <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-envelope inp-icon"></i>
+                                <input class="ct-input" type="email" id="m_SenderEmail" name="SenderEmail" required />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="ct-label">Kaynak Ülke <span class="req">*</span></label>
+                            <select class="ct-select" id="m_OriginCountry" name="OriginCountry" required>
+                                <option value="Türkiye">Türkiye</option>
+                                <option value="Almanya">Almanya</option>
+                                <option value="ABD">ABD</option>
+                                <option value="Çin">Çin</option>
+                                <option value="İngiltere">İngiltere</option>
+                                <option value="Fransa">Fransa</option>
+                                <option value="Hollanda">Hollanda</option>
+                                <option value="İtalya">İtalya</option>
+                                <option value="Japonya">Japonya</option>
+                                <option value="BAE">BAE</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-section-label mb-3">
+                        <i class="fas fa-user-check"></i> Alıcı Bilgileri
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="ct-label">Ad Soyad <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-user inp-icon"></i>
+                                <input class="ct-input" type="text" id="m_ReceiverName" name="ReceiverName" required />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="ct-label">Telefon <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-phone inp-icon"></i>
+                                <input class="ct-input" type="tel" id="m_ReceiverPhone" name="ReceiverPhone" required />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="ct-label">Hedef Ülke <span class="req">*</span></label>
+                            <select class="ct-select" id="m_DestinationCountry" name="DestinationCountry" required>
+                                <option value="Almanya">Almanya</option>
+                                <option value="Türkiye">Türkiye</option>
+                                <option value="ABD">ABD</option>
+                                <option value="Çin">Çin</option>
+                                <option value="İngiltere">İngiltere</option>
+                                <option value="Fransa">Fransa</option>
+                                <option value="Hollanda">Hollanda</option>
+                                <option value="İtalya">İtalya</option>
+                                <option value="Japonya">Japonya</option>
+                                <option value="BAE">BAE</option>
+                                <option value="Brezilya">Brezilya</option>
+                                <option value="İspanya">İspanya</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-section-label mb-3">
+                        <i class="fas fa-box-open"></i> Kargo Detayları
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="ct-label">Takip Numarası <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-barcode inp-icon"></i>
+                                <input class="ct-input" type="text" id="m_TrackingNumber" name="TrackingNumber" required />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="ct-label">Taşıma Türü <span class="req">*</span></label>
+                            <select class="ct-select" id="m_TransportType" name="TransportType" required>
+                                <option value="Air">✈ Hava Yolu</option>
+                                <option value="Sea">🚢 Deniz Yolu</option>
+                                <option value="Road">🚛 Kara Yolu</option>
+                                <option value="Rail">🚂 Demiryolu</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="ct-label">Ağırlık (kg) <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-weight-hanging inp-icon"></i>
+                                <input class="ct-input" type="number" id="m_Weight" name="Weight" step="0.001" min="0.001" required />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="ct-label">Sigorta Bedeli ($)</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-shield-halved inp-icon"></i>
+                                <input class="ct-input" type="number" id="m_InsuranceValue" name="InsuranceValue" step="0.01" min="0" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="ct-label">Kargo Durumu <span class="req">*</span></label>
+                            <select class="ct-select" id="m_CargoStatus" name="CargoStatus" required>
+                                <option value="Pending">Beklemede</option>
+                                <option value="In Transit">Dağıtımda</option>
+                                <option value="In Customs">Gümrükte</option>
+                                <option value="Delivered">Teslim Edildi</option>
+                                <option value="Delayed">Gecikti</option>
+                                <option value="Cancelled">İptal Edildi</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="ct-label">Tahmini Teslimat <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-calendar-check inp-icon"></i>
+                                <input class="ct-input" type="datetime-local" id="m_EstimatedDelivery" name="EstimatedDelivery" required />
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="ct-label">Açıklama / Notlar</label>
+                            <textarea class="ct-textarea" id="m_Description" name="Description"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-ct-outline" data-bs-dismiss="modal">
+                    <i class="fas fa-xmark"></i> İptal
+                </button>
+                <button type="submit" form="updateForm" class="btn-ct-primary">
+                    <i class="fas fa-floppy-disk"></i> Değişiklikleri Kaydet
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

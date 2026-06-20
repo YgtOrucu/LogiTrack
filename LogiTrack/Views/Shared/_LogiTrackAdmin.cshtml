@@ -1,0 +1,38 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+@await Component.InvokeAsync("AdminLayoutHead")
+@await RenderSectionAsync("Styles", required: false)
+<body>
+    @await Component.InvokeAsync("AdminLayoutSidebar")
+    <div class="ct-main-wrapper">
+        @await Component.InvokeAsync("AdminLayoutNavbar")
+        <main class="ct-content">
+
+            @if (TempData["ImportSuccess"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 mb-3"
+                     role="alert" style="font-family:var(--font-primary);font-size:13px">
+                    <i class="fas fa-circle-check"></i>
+                    <strong>@TempData["ImportSuccess"]</strong>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["ImportError"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 mb-3"
+                     role="alert" style="font-family:var(--font-primary);font-size:13px">
+                    <i class="fas fa-circle-exclamation"></i>
+                    <strong>@TempData["ImportError"]</strong>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+
+            @RenderBody()
+        </main>
+    </div>
+    @await Component.InvokeAsync("AdminLayoutScript")
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+

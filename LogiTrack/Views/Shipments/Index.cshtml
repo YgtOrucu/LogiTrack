@@ -1,0 +1,247 @@
+﻿@model LogiTrack.Dtos.PagedResult<LogiTrack.Dtos.ShipmentListDto>
+
+@{
+    ViewData["Title"] = "Kargo Listesi";
+    ViewData["ActivePage"] = "Shipments";
+    Layout = "~/Views/Shared/_LogiTrackAdmin.cshtml";
+
+    var filters = ViewBag.Filters as LogiTrack.Dtos.ShipmentFilterDto ?? new LogiTrack.Dtos.ShipmentFilterDto();
+
+    int startRecord = ((Model.PageNumber - 1) * Model.PageSize) + 1;
+    int endRecord = Math.Min(Model.PageNumber * Model.PageSize, (int)Model.TotalCount);
+    if (Model.TotalCount == 0) startRecord = 0;
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 style="font-size:20px;font-weight:700;color:var(--color-text);margin:0">
+            Kargo Listesi
+        </h1>
+        <p style="font-size:12.5px;color:var(--color-text-muted);margin:2px 0 0">
+            Toplam <strong style="color:var(--color-primary)">@Model.TotalCount.ToString("N0")</strong> kayıt listeleniyor
+        </p>
+    </div>
+</div>
+
+<div class="filter-panel">
+    <div class="filter-panel__title">
+        <i class="fas fa-sliders"></i> Gelişmiş Filtreleme
+    </div>
+
+    <form asp-action="Index" asp-controller="Shipments" method="get">
+        <div class="filter-row">
+
+            <div class="filter-group" style="flex:2;min-width:220px">
+                <label for="TrackingNumber">
+                    <i class="fas fa-magnifying-glass me-1"></i> Takip No / Gönderici Adı
+                </label>
+                <div class="input-icon-wrap">
+                    <i class="fas fa-barcode inp-icon"></i>
+                    <input class="ct-input" type="text" id="TrackingNumber" name="TrackingNumber"
+                           value="@filters.TrackingNumber" placeholder="TRK-XXXX veya isim..." />
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label for="CargoStatus">
+                    <i class="fas fa-circle-dot me-1"></i> Kargo Durumu
+                </label>
+                <select class="ct-select" id="CargoStatus" name="CargoStatus">
+                    <option value="">Tüm Durumlar</option>
+                    <option value="Pending">Beklemede</option>
+                    <option value="In Transit">Dağıtımda</option>
+                    <option value="In Customs">Gümrükte</option>
+                    <option value="Delivered">Teslim Edildi</option>
+                    <option value="Delayed">Gecikti</option>
+                    <option value="Cancelled">İptal Edildi</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="OriginCountry">
+                    <i class="fas fa-globe me-1"></i> Kaynak Ülke
+                </label>
+                <select class="ct-select" id="OriginCountry" name="OriginCountry">
+                    <option value="">Tüm Ülkeler</option>
+                    @{
+                        var countries = new[] { "Türkiye", "Almanya", "ABD", "Çin", "İngiltere", "Fransa", "Hollanda", "İtalya", "İspanya", "BAE", "Brezilya" };
+                        foreach (var country in countries)
+                        {
+                            <option value="@country">@country</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="TransportType">
+                    <i class="fas fa-truck-plane me-1"></i> Taşıma Türü
+                </label>
+                <select class="ct-select" id="TransportType" name="TransportType">
+                    <option value="">Tüm Türler</option>
+                    <option value="Hava">✈ Hava Yolu</option>
+                    <option value="Deniz">🚢 Deniz Yolu</option>
+                    <option value="Kara">‎🚛 Kara Yolu</option>
+                    <option value="Tren">🚂 Demiryolu</option>
+                </select>
+            </div>
+
+            <div class="d-flex gap-2" style="align-self:flex-end">
+                <button type="submit" class="btn-filter">
+                    <i class="fas fa-magnifying-glass"></i> Filtrele
+                </button>
+                <a href="/Shipments" class="btn-reset">
+                    <i class="fas fa-rotate-left"></i> Sıfırla
+                </a>
+            </div>
+        </div>
+
+        <input type="hidden" name="PageNumber" id="pageNumberInput" value="1" />
+
+        @if (!string.IsNullOrEmpty(filters.TrackingNumber) || !string.IsNullOrEmpty(filters.CargoStatus) || !string.IsNullOrEmpty(filters.OriginCountry) || !string.IsNullOrEmpty(filters.TransportType))
+        {
+            <div class="filter-chips">
+                <span style="font-size:11.5px;font-weight:600;color:var(--color-text-muted);margin-right:4px">
+                    <i class="fas fa-tag me-1"></i>Aktif Filtreler:
+                </span>
+                @if (!string.IsNullOrEmpty(filters.TrackingNumber))
+                {
+                    <span class="filter-chip">Arama: @filters.TrackingNumber</span>
+                }
+                @if (!string.IsNullOrEmpty(filters.CargoStatus))
+                {
+                    <span class="filter-chip">Durum: @filters.CargoStatus</span>
+                }
+                @if (!string.IsNullOrEmpty(filters.OriginCountry))
+                {
+                    <span class="filter-chip">Kaynak: @filters.OriginCountry</span>
+                }
+                @if (!string.IsNullOrEmpty(filters.TransportType))
+                {
+                    <span class="filter-chip">Mod: @filters.TransportType</span>
+                }
+            </div>
+        }
+    </form>
+</div>
+
+<div class="list-card">
+    <div class="list-card__head">
+        <div class="list-card__title">
+            <i class="fas fa-table-list"></i> Sevkiyat Kayıtları
+            <span class="record-count">
+                Sayfa @Model.PageNumber / @Model.TotalPages &mdash; @Model.Items.Count kayıt gösteriliyor
+            </span>
+        </div>
+        <div style="font-size:12px;color:var(--color-text-muted)">
+            <i class="fas fa-sort-amount-down me-1"></i> Sıralama: <strong style="color:var(--color-text)">Eklenme Tarihi ↓</strong>
+        </div>
+    </div>
+
+    <div style="overflow-x:auto">
+        <table class="ct-table">
+            <thead>
+                <tr>
+                    <th class="sort-th"><i class="fas fa-sort"></i> ID</th>
+                    <th class="sort-th"><i class="fas fa-sort"></i> Takip No</th>
+                    <th>Gönderici</th>
+                    <th>Alıcı</th>
+                    <th class="sort-th"><i class="fas fa-sort"></i> Rota</th>
+                    <th>Taşıma</th>
+                    <th class="sort-th"><i class="fas fa-sort"></i> Ağırlık</th>
+                    <th>Durum</th>
+                    <th class="sort-th"><i class="fas fa-sort"></i> Sigorta ($)</th>
+                    <th class="sort-th"><i class="fas fa-sort"></i> Tah. Teslimat</th>
+                    <th class="sort-th"><i class="fas fa-sort-down" style="opacity:1;color:var(--color-primary)"></i> Eklenme</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Items.Any())
+                {
+                    <tr>
+                        <td colspan="11" class="text-center py-4 text-muted">Kriterlere uygun kargo kaydı bulunamadı.</td>
+                    </tr>
+                }
+                @foreach (var s in Model.Items)
+                {
+                    <tr>
+                        <td style="color:var(--color-text-muted);font-size:12px">@s.Id</td>
+                        <td><span class="tracking-num">@s.TrackingNumber</span></td>
+                        <td>
+                            <div style="font-weight:500">@s.SenderName</div>
+                            <div style="font-size:11px;color:var(--color-text-muted)">@s.SenderEmail</div>
+                        </td>
+                        <td>@s.ReceiverName</td>
+                        <td>
+                            <span class="route-pill">@s.OriginCountry <span class="arrow">→</span> @s.DestinationCountry</span>
+                        </td>
+                        <td>
+                            @{
+                                var transportClass = s.TransportType == "Hava" ? "air" : s.TransportType == "Deniz" ? "sea" : s.TransportType == "Tren" ? "rail" : "road";
+                                var iconClass = s.TransportType == "Hava" ? "fa-plane-up" : s.TransportType == "Deniz" ? "fa-ship" : s.TransportType == "Tren" ? "fa-train" : "fa-truck";
+                            }
+                            <i class="fas @iconClass me-1" style="font-size:12px;"></i>@s.TransportType
+                        </td>
+                        <td>@s.Weight.ToString("N2") kg</td>
+                        <td>
+                            @{
+                                var statusClass = s.CargoStatus == "In Transit" ? "s-transit" :
+                                                 s.CargoStatus == "In Customs" ? "s-customs" :
+                                                 s.CargoStatus == "Delivered" ? "s-delivered" :
+                                                 s.CargoStatus == "Delayed" ? "s-delayed" :
+                                                 s.CargoStatus == "Cancelled" ? "s-cancelled" : "s-pending";
+
+                                var statusText = s.CargoStatus == "In Transit" ? "Dağıtımda" :
+                                                 s.CargoStatus == "In Customs" ? "Gümrükte" :
+                                                 s.CargoStatus == "Delivered" ? "Teslim Edildi" :
+                                                 s.CargoStatus == "Delayed" ? "Gecikti" :
+                                                 s.CargoStatus == "Cancelled" ? "İptal" : "Beklemede";
+                            }
+                            <span class="status-badge @statusClass">@statusText</span>
+                        </td>
+                        <td>$@s.InsuranceValue.ToString("N0")</td>
+                        <td>@s.EstimatedDelivery.ToString("dd MMM yyyy")</td>
+                        <td style="color:var(--color-text-muted)">@s.CreatedDate.ToString("dd MMM HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="ct-pagination">
+        <div class="ct-pagination__info">
+            Toplam <strong>@Model.TotalCount.ToString("N0")</strong> kayıt içinden
+            <strong>@startRecord – @endRecord</strong> arası gösteriliyor
+            &nbsp;·&nbsp; Sayfa <strong>@Model.PageNumber</strong> / <strong>@Model.TotalPages</strong>
+        </div>
+
+        <nav aria-label="Kargo listesi sayfalama" class="ct-pager">
+            @{
+                string GetPaginationUrl(int pageNum)
+                {
+                    return $"/Shipments?PageNumber={pageNum}&TrackingNumber={filters.TrackingNumber}&CargoStatus={filters.CargoStatus}&OriginCountry={filters.OriginCountry}&TransportType={filters.TransportType}";
+                }
+            }
+
+            <a href="@GetPaginationUrl(Model.PageNumber - 1)" class="ct-pager__btn @(!Model.HasPrevious ? "disabled" : "")" aria-label="Önceki">
+                <i class="fas fa-chevron-left fa-xs"></i>&nbsp; Önceki
+            </a>
+
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                if (i == 1 || i == Model.TotalPages || (i >= Model.PageNumber - 2 && i <= Model.PageNumber + 2))
+                {
+                    <a href="@GetPaginationUrl(i)" class="ct-pager__btn @(Model.PageNumber == i ? "active" : "")">@i</a>
+                }
+                else if (i == 2 || i == Model.TotalPages - 1)
+                {
+                    <span class="ct-pager__ellipsis">&hellip;</span>
+                }
+            }
+
+            <a href="@GetPaginationUrl(Model.PageNumber + 1)" class="ct-pager__btn @(!Model.HasNext ? "disabled" : "")" aria-label="Sonraki">
+                Sonraki &nbsp;<i class="fas fa-chevron-right fa-xs"></i>
+            </a>
+        </nav>
+    </div>
+</div>

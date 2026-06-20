@@ -1,0 +1,35 @@
+﻿<header class="ct-header">
+
+    <div class="ct-header__left">
+        <div>
+            <div class="ct-header__page-title">@ViewData["Title"]</div>
+            <div class="ct-header__breadcrumb">LogiTrack &rsaquo; @ViewData["Title"]</div>
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+
+        <div class="ct-bulk-import">
+            <form id="bulkImportForm"
+                  asp-action="BulkImport"
+                  asp-controller="Shipments"
+                  method="post"
+                  enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <label class="ct-drop-zone" id="dropZone">
+                    <input type="file" id="csvFile" name="csvFile" accept=".csv"
+                           onchange="document.getElementById('bulkImportForm').submit()" />
+                    .csv dosyası seçin
+                </label>
+            </form>
+        </div>
+        <div class="ct-user-badge">
+            <div class="ct-user-badge__avatar">AD</div>
+            <div>
+                <div class="ct-user-badge__name">ADMİN</div>
+                <div class="ct-user-badge__role">Sistem Yöneticisi</div>
+            </div>
+            <i class="fas fa-chevron-down fa-xs ms-1" style="color:var(--color-text-muted)"></i>
+        </div>
+    </div>
+</header>

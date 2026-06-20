@@ -1,0 +1,205 @@
+﻿@model LogiTrack.Dtos.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["ActivePage"] = "Dashboard";
+    Layout = "~/Views/Shared/_LogiTrackAdmin.cshtml";
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 style="font-size:20px;font-weight:700;color:var(--color-text);margin:0">
+            Yönetici Paneli
+        </h1>
+        <p style="font-size:12.5px;color:var(--color-text-muted);margin:2px 0 0">
+            Son güncelleme: @DateTime.Now.ToString("dd MMMM yyyy, HH:mm")
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-sm" style="border:1px solid var(--color-border);background:var(--color-surface);font-family:var(--font-primary);font-size:12px;font-weight:500;color:var(--color-text-muted)">
+            <i class="fas fa-calendar-alt me-1"></i> Bu Ay
+        </button>
+        <button class="btn btn-sm" onclick="location.reload();" style="background:var(--color-primary);color:#fff;font-family:var(--font-primary);font-size:12px;font-weight:500">
+            <i class="fas fa-rotate me-1"></i> Yenile
+        </button>
+    </div>
+</div>
+
+<div class="dash-widgets">
+
+    <div class="widget-card w-blue">
+        <div class="widget-card__top">
+            <div class="widget-card__icon"><i class="fas fa-boxes-stacked"></i></div>
+            <span class="widget-card__badge badge-up"><i class="fas fa-arrow-up me-1"></i>+12.4%</span>
+        </div>
+        <div>
+            <div class="widget-card__value">
+                @Model.Summary.TotalShipments.ToString("N0")
+            </div>
+            <div class="widget-card__label">Toplam Sevkiyat</div>
+        </div>
+        <div class="widget-card__footer">
+            <i class="fas fa-database"></i> Tüm zamanlar &mdash; aktif kayıtlar
+        </div>
+    </div>
+
+    <div class="widget-card w-cyan">
+        <div class="widget-card__top">
+            <div class="widget-card__icon"><i class="fas fa-truck-fast"></i></div>
+            <span class="widget-card__badge badge-up"><i class="fas fa-arrow-up me-1"></i>+@Model.Summary.InTransitRate%</span>
+        </div>
+        <div>
+            <div class="widget-card__value">
+                @Model.Summary.InTransit.ToString("N0")
+            </div>
+            <div class="widget-card__label">Dağıtımdaki Kargolar</div>
+        </div>
+        <div class="widget-card__footer">
+            <i class="fas fa-circle-info"></i> Toplam sevkiyatın %@Model.Summary.InTransitRate'i
+        </div>
+    </div>
+
+    <div class="widget-card w-accent">
+        <div class="widget-card__top">
+            <div class="widget-card__icon"><i class="fas fa-passport"></i></div>
+            <span class="widget-card__badge badge-neu">Sabit</span>
+        </div>
+        <div>
+            <div class="widget-card__value">
+                @Model.Summary.InCustoms.ToString("N0")
+            </div>
+            <div class="widget-card__label">Gümrük Bekleyen</div>
+        </div>
+        <div class="widget-card__footer">
+            <i class="fas fa-clock"></i> Ort. bekleme süresi 2.4 gün
+        </div>
+    </div>
+
+    <div class="widget-card w-red">
+        <div class="widget-card__top">
+            <div class="widget-card__icon"><i class="fas fa-triangle-exclamation"></i></div>
+            <span class="widget-card__badge badge-down"><i class="fas fa-arrow-up me-1"></i>%@Model.Summary.DelayRate</span>
+        </div>
+        <div>
+            <div class="widget-card__value">
+                @Model.Summary.Delayed.ToString("N0")
+            </div>
+            <div class="widget-card__label">Geciken Kargolar</div>
+        </div>
+        <div class="widget-card__footer">
+            <i class="fas fa-exclamation-circle"></i> Tahmini teslimat tarihi geçti
+        </div>
+    </div>
+
+    <div class="widget-card w-green">
+        <div class="widget-card__top">
+            <div class="widget-card__icon"><i class="fas fa-calendar-plus"></i></div>
+            <span class="widget-card__badge badge-up"><i class="fas fa-arrow-up me-1"></i>+@Model.Summary.AddedToday</span>
+        </div>
+        <div>
+            <div class="widget-card__value">
+                @Model.Summary.AddedToday.ToString("N0")
+            </div>
+            <div class="widget-card__label">Bugün Eklenenler</div>
+        </div>
+        <div class="widget-card__footer">
+            <i class="fas fa-calendar-day"></i> @DateTime.Now.ToString("dd MMMM yyyy") itibarıyla
+        </div>
+    </div>
+
+    <div class="widget-card w-purple">
+        <div class="widget-card__top">
+            <div class="widget-card__icon"><i class="fas fa-shield-halved"></i></div>
+            <span class="widget-card__badge badge-up"><i class="fas fa-arrow-up me-1"></i>+8.9%</span>
+        </div>
+        <div>
+            <div class="widget-card__value">
+                <small>₺</small>@Model.Summary.TotalInsuranceValue.ToString("N0")
+            </div>
+            <div class="widget-card__label">Toplam Sigorta Bedeli</div>
+        </div>
+        <div class="widget-card__footer">
+            <i class="fas fa-file-shield"></i> Aktif poliçe kapsamındaki toplam
+        </div>
+    </div>
+
+</div>
+
+<div class="ct-card">
+    <div class="ct-card__header">
+        <div class="ct-card__title">
+            <i class="fas fa-clock-rotate-left"></i> Son 10 Kargo Hareketi
+        </div>
+        <a href="/Shipments" class="btn-view-all">
+            Tümünü Gör <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+    <div style="overflow-x:auto">
+        <table class="ct-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Takip No</th>
+                    <th>Gönderici</th>
+                    <th>Alıcı</th>
+                    <th>Kaynak</th>
+                    <th>Hedef</th>
+                    <th>Taşıma</th>
+                    <th>Ağırlık</th>
+                    <th>Durum</th>
+                    <th>Tahmini Teslimat</th>
+                    <th>Eklenme</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.RecentShipments)
+                {
+                    <tr>
+                        <td style="color:var(--color-text-muted);font-size:12px">@s.Id</td>
+                        <td><span class="tracking-num">@s.TrackingNumber</span></td>
+                        <td>
+                            <div style="font-weight:500">@s.SenderName</div>
+                        </td>
+                        <td>@s.ReceiverName</td>
+                        <td>@s.OriginCountry</td>
+                        <td>@s.DestinationCountry</td>
+                        <td>
+                            @{
+                                var transportClass = s.TransportType.ToLower() == "air" ? "hava" :
+                                                     s.TransportType.ToLower() == "sea" ? "deniz" :
+                                                     s.TransportType.ToLower() == "rail" ? "rail" : "road";
+                                var iconClass = s.TransportType.ToLower() == "air" ? "fa-plane-up" :
+                                                s.TransportType.ToLower() == "sea" ? "fa-ship" :
+                                                s.TransportType.ToLower() == "rail" ? "fa-train" : "fa-truck";
+
+                                var Text = s.TransportType == "Road" ? "Kara" :
+                                                                s.TransportType == "Sea" ? "Deniz" :
+                                                                s.TransportType == "Air" ? "Hava" :
+                                                                s.TransportType == "Train" ? "DemirYolu" :
+                                                                s.TransportType == "Train" ? "DemirYolu" : "DemirYolu";
+                            }
+                            <span class="transport-icon @transportClass"><i class="fas @iconClass"></i></span> @s.TransportType
+                        </td>
+                        <td>@s.Weight.ToString("N2") kg</td>
+                        <td>
+                            @{
+                                var statusClass = s.CargoStatus == "In Transit" ? "s-transit" :
+                                                 s.CargoStatus == "In Customs" ? "s-customs" :
+                                                 s.CargoStatus == "Delivered" ? "s-delivered" :
+                                                 s.CargoStatus == "Delayed" ? "s-delayed" : "s-pending";
+
+                                var statusText = s.CargoStatus == "In Transit" ? "Dağıtımda" :
+                                                                                 s.CargoStatus == "In Customs" ? "Gümrükte" :
+                                                                                 s.CargoStatus == "Delivered" ? "Teslim Edildi" :
+                                                                                 s.CargoStatus == "Delayed" ? "Gecikti" : "Beklemede";
+                            }
+                            <span class="status-badge @statusClass">@statusText</span>
+                        </td>
+                        <td>@s.EstimatedDelivery.ToString("dd MMM yyyy")</td>
+                        <td style="color:var(--color-text-muted)">@s.CreatedDate.ToString("dd Oca HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
